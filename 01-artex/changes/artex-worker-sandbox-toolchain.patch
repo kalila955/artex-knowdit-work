@@ -1,0 +1,361 @@
+diff --git a/Dockerfile.worker b/Dockerfile.worker
+index 9b4fcca..9555f49 100644
+--- a/Dockerfile.worker
++++ b/Dockerfile.worker
+@@ -62,6 +62,164 @@ RUN set -eu; \
+       go version -m "$bin" | grep -q "GOARCH=${TARGETARCH}"; \
+     done
+ 
++# ------------------------------------------- worker scanner toolchain ---
++# The agent's Bash tool runs in THIS image (not in the panel image), so the
++# scanner binaries the worker skills document (nuclei-scan, api-recon, ...)
++# must exist here too. Without this stage nuclei/httpx/katana/dalfox/sqlmap
++# are visible only to the panel and a sandboxed worker gets "nuclei: not
++# found", which is what happened on the lecarmarket77 test (nuclei-scan intent
++# stalled in ask_operator). Versions and digests mirror the tools stage of
++# Dockerfile; keep them in sync. ffuf is built in wrap-build above.
++FROM --platform=$BUILDPLATFORM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS tools
++ARG TARGETARCH
++ARG NUCLEI_VERSION=v3.11.1
++ARG NUCLEI_SHA256_AMD64=ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6
++ARG NUCLEI_SHA256_ARM64=8044e3d9768ba0a744b2872c1a87e813006f013da97ca9f50f7661a4203bec07
++ARG HTTPX_VERSION=v1.12.0
++ARG HTTPX_SHA256_AMD64=9d8439e8b6c9aa7d1e2314817a392e00d5178da3af5652f7475f88868f418f76
++ARG HTTPX_SHA256_ARM64=fd7b123c1dfbc3d69f19f524e4eebcd6ec06b9a6cbd56813c76f11645197331e
++ARG SUBFINDER_VERSION=v2.17.0
++ARG SUBFINDER_SHA256_AMD64=a39c3e5c7a26ef3c430915c4d6cbf7716a00f26769a75e9405aba796142eba37
++ARG SUBFINDER_SHA256_ARM64=24913d49dddc1d3a5e99a4a7580da5be980959b9415b96f52c4f7f4124392190
++ARG KATANA_VERSION=v1.8.0
++ARG KATANA_SHA256_AMD64=cb027ae99d0757061b70c07a15c7a80f62c5a535ab52c4a329f80c4b0a7309d2
++ARG KATANA_SHA256_ARM64=80e269210727a855511ffac8dfb01297b2344742acec71a35e8ba4a67a90f0f2
++ARG DALFOX_VERSION=v3.2.4
++ARG DALFOX_SHA256_AMD64=c11cfd2f8261973f0a2a2a1eba5a147ce77712a29acfa6343f9847fb8bb7eca2
++ARG DALFOX_SHA256_ARM64=fd56b0b7da2d06868cd73b504f41d21314629feffcd5bdc97718db1c9dd2fa70
++ARG SQLMAP_VERSION=1.9.9
++ARG SQLMAP_COMMIT=cceda39208b5aad478de2c3f731df4239d9881f6
++RUN apt-get update && apt-get install -y --no-install-recommends \
++      ca-certificates curl git unzip \
++    && rm -rf /var/lib/apt/lists/*
++RUN set -eux; \
++    case "${TARGETARCH:-amd64}" in \
++      amd64) PD_ARCH=amd64; DALFOX_ARCH=x86_64; \
++             NUCLEI_SUM="$NUCLEI_SHA256_AMD64"; HTTPX_SUM="$HTTPX_SHA256_AMD64"; \
++             SUBFINDER_SUM="$SUBFINDER_SHA256_AMD64"; KATANA_SUM="$KATANA_SHA256_AMD64"; \
++             DALFOX_SUM="$DALFOX_SHA256_AMD64" ;; \
++      arm64) PD_ARCH=arm64; DALFOX_ARCH=aarch64; \
++             NUCLEI_SUM="$NUCLEI_SHA256_ARM64"; HTTPX_SUM="$HTTPX_SHA256_ARM64"; \
++             SUBFINDER_SUM="$SUBFINDER_SHA256_ARM64"; KATANA_SUM="$KATANA_SHA256_ARM64"; \
++             DALFOX_SUM="$DALFOX_SHA256_ARM64" ;; \
++      *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
++    esac; \
++    mkdir -p /out; \
++    fetch() { base="$1"; asset="$2"; want="$3"; name="$4"; \
++      rm -rf /tmp/t; mkdir -p /tmp/t/x; \
++      curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 "$base/$asset" -o "/tmp/t/$asset"; \
++      if [ -z "$want" ]; then echo "no pinned digest for $asset" >&2; exit 1; fi; \
++      got="$(sha256sum "/tmp/t/$asset" | cut -d' ' -f1)"; \
++      if [ "$want" != "$got" ]; then echo "checksum mismatch for $asset: want $want got $got" >&2; exit 1; fi; \
++      case "$asset" in *.zip) unzip -q "/tmp/t/$asset" -d /tmp/t/x ;; *) tar -xzf "/tmp/t/$asset" -C /tmp/t/x ;; esac; \
++      find /tmp/t/x -type f -name "$name" -exec install -m 0755 {} /out/ \; ; \
++      [ -x "/out/$name" ] || { echo "$name not found in $asset" >&2; exit 1; }; \
++      rm -rf /tmp/t; }; \
++    gh="https://github.com"; \
++    fetch "$gh/projectdiscovery/nuclei/releases/download/$NUCLEI_VERSION" \
++      "nuclei_${NUCLEI_VERSION#v}_linux_${PD_ARCH}.zip" "$NUCLEI_SUM" nuclei; \
++    fetch "$gh/projectdiscovery/httpx/releases/download/$HTTPX_VERSION" \
++      "httpx_${HTTPX_VERSION#v}_linux_${PD_ARCH}.zip" "$HTTPX_SUM" httpx; \
++    fetch "$gh/projectdiscovery/subfinder/releases/download/$SUBFINDER_VERSION" \
++      "subfinder_${SUBFINDER_VERSION#v}_linux_${PD_ARCH}.zip" "$SUBFINDER_SUM" subfinder; \
++    fetch "$gh/projectdiscovery/katana/releases/download/$KATANA_VERSION" \
++      "katana_${KATANA_VERSION#v}_linux_${PD_ARCH}.zip" "$KATANA_SUM" katana; \
++    fetch "$gh/hahwul/dalfox/releases/download/$DALFOX_VERSION" \
++      "dalfox-${DALFOX_VERSION}-linux-${DALFOX_ARCH}-musl.tar.gz" "$DALFOX_SUM" dalfox; \
++    git clone --quiet --depth 1 --branch "$SQLMAP_VERSION" https://github.com/sqlmapproject/sqlmap /opt/sqlmap; \
++    commit="$(git -C /opt/sqlmap rev-parse HEAD)"; \
++    if [ "$commit" != "$SQLMAP_COMMIT" ]; then echo "sqlmap commit mismatch: want $SQLMAP_COMMIT got $commit" >&2; exit 1; fi; \
++    rm -rf /opt/sqlmap/.git
++# Baked nuclei templates (same reason as Dockerfile: with an egress allowlist a
++# first-run clone fails softly and the scan silently sees zero templates).
++ARG NUCLEI_TEMPLATES_VERSION=v10.5.1
++ARG NUCLEI_TEMPLATES_COMMIT=79fb682760ab3d5b0e22afbb44709353cbebf023
++RUN set -eux; \
++    git clone --quiet --depth 1 --branch "$NUCLEI_TEMPLATES_VERSION" \
++      https://github.com/projectdiscovery/nuclei-templates /opt/nuclei-templates; \
++    commit="$(git -C /opt/nuclei-templates rev-parse HEAD)"; \
++    if [ "$commit" != "$NUCLEI_TEMPLATES_COMMIT" ]; then echo "nuclei-templates commit mismatch: want $NUCLEI_TEMPLATES_COMMIT got $commit" >&2; exit 1; fi; \
++    rm -rf /opt/nuclei-templates/.git; \
++    count="$(find /opt/nuclei-templates -name '*.yaml' | wc -l)"; \
++    echo "baked nuclei templates: $count"; \
++    test "$count" -gt 10000
++
++# ------------------------------------- credential wordlists (SecLists) ---
++# Wordlists bundled by the repo (wordlists/) are content/API/DNS/params only:
++# fetch-seclists.sh has no Passwords bucket, so a credential attack had no
++# dictionary (the lecarmarket77 run stopped at ~400 guesses). Pin a small set
++# to the same SecLists revision as fetch-seclists.sh; layout under /opt/wordlists:
++#   passwords/<list>.txt, usernames/<list>.txt
++FROM --platform=$BUILDPLATFORM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS credlists
++RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
++    && rm -rf /var/lib/apt/lists/*
++ARG SECLISTS_REV=081acf4308a0822a92d90fbb044f8393985f00ee
++RUN set -eux; \
++    base="https://raw.githubusercontent.com/danielmiessler/SecLists/${SECLISTS_REV}"; \
++    mkdir -p /out/passwords /out/usernames; \
++    fetch() { rel="$1"; want="$2"; dest="$3"; \
++      curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 "$base/$rel" -o "$dest"; \
++      got="$(sha256sum "$dest" | cut -d' ' -f1)"; \
++      if [ "$want" != "$got" ]; then echo "checksum mismatch for $rel: want $want got $got" >&2; exit 1; fi; }; \
++    fetch "Passwords/Common-Credentials/10k-most-common.txt" \
++      "68782d6a4a19a4768d5f15dd66bd534e7a33055cc755411e33f16d18c50fdcce" /out/passwords/10k-most-common.txt; \
++    fetch "Passwords/Common-Credentials/xato-net-10-million-passwords-100000.txt" \
++      "1472aafa2561df5e3293aee252aee3ca660c12b399a283cf808bb01b39be388b" /out/passwords/xato-100000.txt; \
++    fetch "Passwords/Common-Credentials/Pwdb_top-100000.txt" \
++      "07f876a616f08fb2cc5c3e0ce04e4a6d1123380580472b0997baebc4e8226977" /out/passwords/pwdb-top-100000.txt; \
++    fetch "Usernames/top-usernames-shortlist.txt" \
++      "dc44775d12dcdb4027017623ffaa935a018944839ce4b204ccb0c6ef566db5dd" /out/usernames/top-usernames-shortlist.txt; \
++    fetch "Usernames/cirt-default-usernames.txt" \
++      "fe9f167d823a9a70e597339ee8de54cb6313d91b532c30a9daeca80d265b28c0" /out/usernames/cirt-default-usernames.txt; \
++    wc -l /out/passwords/*.txt /out/usernames/*.txt
++
++# ------------------------------------------------ kubernetes audit tools ---
++# cloud-k8s-audit skill: kubectl / trivy / kube-bench. Pinned release binaries,
++# SHA-256 verified per architecture, like the scanners above. Bump version +
++# both digests together.
++FROM --platform=$BUILDPLATFORM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS k8stools
++ARG TARGETARCH
++ARG KUBECTL_VERSION=v1.38.0
++ARG KUBECTL_SHA256_AMD64=1926169e7cc6b4db41157ea544fb523ef2bf610602d2685839e5628fea9c6cdd
++ARG KUBECTL_SHA256_ARM64=221b7e17e75568a6b65f8c73e8c2db5392784c0083328b83e9c80e603817eee0
++ARG TRIVY_VERSION=0.77.0
++ARG TRIVY_SHA256_AMD64=c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
++ARG TRIVY_SHA256_ARM64=fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595
++ARG KUBEBENCH_VERSION=0.17.0
++ARG KUBEBENCH_SHA256_AMD64=6cdba6e4a191beca209270b4ff8d4f49405a865532b648f29c3b97ab110567ff
++ARG KUBEBENCH_SHA256_ARM64=e711180a24be81e69dc6f18ca3f8ebeac2614b78696ffe26887d923b66a232c0
++RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
++    && rm -rf /var/lib/apt/lists/*
++RUN set -eux; \
++    case "${TARGETARCH:-amd64}" in \
++      amd64) K8S_ARCH=amd64; TRIVY_ARCH=64bit; KB_ARCH=amd64; \
++             KUBECTL_SUM="$KUBECTL_SHA256_AMD64"; TRIVY_SUM="$TRIVY_SHA256_AMD64"; KB_SUM="$KUBEBENCH_SHA256_AMD64" ;; \
++      arm64) K8S_ARCH=arm64; TRIVY_ARCH=ARM64; KB_ARCH=arm64; \
++             KUBECTL_SUM="$KUBECTL_SHA256_ARM64"; TRIVY_SUM="$TRIVY_SHA256_ARM64"; KB_SUM="$KUBEBENCH_SHA256_ARM64" ;; \
++      *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
++    esac; \
++    mkdir -p /out /tmp/k8s; \
++    curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
++      "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${K8S_ARCH}/kubectl" -o /out/kubectl; \
++    echo "${KUBECTL_SUM}  /out/kubectl" | sha256sum -c -; \
++    chmod 0755 /out/kubectl; \
++    curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
++      "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-${TRIVY_ARCH}.tar.gz" -o /tmp/k8s/trivy.tgz; \
++    echo "${TRIVY_SUM}  /tmp/k8s/trivy.tgz" | sha256sum -c -; \
++    tar -xzf /tmp/k8s/trivy.tgz -C /tmp/k8s trivy; \
++    install -m 0755 /tmp/k8s/trivy /out/trivy; \
++    curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
++      "https://github.com/aquasecurity/kube-bench/releases/download/v${KUBEBENCH_VERSION}/kube-bench_${KUBEBENCH_VERSION}_linux_${KB_ARCH}.tar.gz" -o /tmp/k8s/kb.tgz; \
++    echo "${KB_SUM}  /tmp/k8s/kb.tgz" | sha256sum -c -; \
++    mkdir -p /tmp/k8s/kb /etc/kube-bench; \
++    tar -xzf /tmp/k8s/kb.tgz -C /tmp/k8s/kb; \
++    install -m 0755 /tmp/k8s/kb/kube-bench /out/kube-bench; \
++    cp -r /tmp/k8s/kb/cfg /etc/kube-bench/cfg; \
++    rm -rf /tmp/k8s; \
++    kubectl version --client >/dev/null; \
++    trivy --version >/dev/null; \
++    kube-bench version >/dev/null
++
+ FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
+ ARG TARGETARCH
+ # Keep these version/checksum values in sync with Dockerfile.mcp-rea; the
+@@ -76,7 +234,13 @@ RUN set -eux; \
+     apt-get update; \
+     apt-get install -y --no-install-recommends \
+       bash ca-certificates curl dnsutils git iputils-ping jq netcat-openbsd \
+-      nmap openssh-client perl python3 python3-requests procps tmux; \
++      nmap openssh-client perl python3 python3-requests procps tmux \
++      hydra hashcat john ripgrep \
++      wget unzip xz-utils whois inetutils-telnet sshpass ssh-audit ncrack \
++      sqlite3 xxd iproute2 net-tools fping arping arp-scan netdiscover rpcbind nfs-common \
++      binutils file strace gdb radare2 ltrace \
++      python3-venv python3-bs4 python3-lxml python3-yaml python3-jinja2 python3-tqdm \
++      python3-scapy python3-impacket python3-paramiko python-is-python3; \
+     rm -rf /var/lib/apt/lists/*; \
+     groupadd -g 10001 exec; \
+     useradd -u 10001 -g 10001 -d /home/exec -m -s /bin/bash exec; \
+@@ -155,6 +319,79 @@ RUN chmod 0755 /usr/local/bin/artex-android-surface
+ # Bundled ffuf binary + wordlists: the agent runs in this image, not in the panel.
+ COPY --from=wrap-build /out/ffuf /usr/local/bin/ffuf
+ RUN chmod 0755 /usr/local/bin/ffuf
++
++# Scanner toolchain in the sandbox: same pinned binaries the panel image
++# carries (tools stage of Dockerfile) + baked nuclei templates. The Bash tool
++# runs here, so nuclei/httpx/subfinder/katana/dalfox/sqlmap must exist in this
++# image for the worker skills (nuclei-scan, api-recon, ...) to work.
++COPY --from=tools /out/ /usr/local/bin/
++COPY --from=tools /opt/sqlmap /opt/sqlmap
++COPY --from=tools /opt/nuclei-templates /opt/nuclei-templates
++# Read by nuclei in preference to $HOME/nuclei-templates (same as Dockerfile):
++# set before the build-time template check so it sees the baked set.
++ENV NUCLEI_TEMPLATES_DIR=/opt/nuclei-templates \
++    DISABLE_NUCLEI_TEMPLATES_PUBLIC_DOWNLOAD=true
++RUN set -eux; \
++    ln -s /opt/sqlmap/sqlmap.py /usr/local/bin/sqlmap; \
++    chmod -R a+rX /opt/sqlmap /opt/nuclei-templates; \
++    nuclei -version >/dev/null; httpx -version; subfinder -version; katana -version; \
++    dalfox --version >/dev/null; sqlmap --version >/dev/null; \
++    templates="$(nuclei -tl -silent -duc | wc -l)"; \
++    echo "nuclei templates visible at build time: $templates"; \
++    test "$templates" -gt 10000
++
++# Kubernetes audit tools in the sandbox (cloud-k8s-audit skill): same pinned
++# binaries the k8stools stage fetched, plus the kube-bench cfg tree at its
++# default /etc/kube-bench/cfg.
++COPY --from=k8stools /out/ /usr/local/bin/
++COPY --from=k8stools /etc/kube-bench /etc/kube-bench
++RUN set -eux; \
++    chmod -R a+rX /etc/kube-bench; \
++    kubectl version --client >/dev/null; \
++    trivy --version >/dev/null; \
++    kube-bench version >/dev/null
++
++# bbot recon/OSINT orchestrator: mirrors the panel Dockerfile block (the
++# bbot-recon skill documents /usr/local/bin/bbot with module deps preinstalled).
++# The worker runs Debian's python3 (3.11), while requirements-bbot.lock is a
++# CPython 3.12 resolution (ansible-core 2.21.6 requires >=3.12): use the
++# independent CPython 3.11 resolution generated with the same tool
++# (requirements-bbot-py311.lock, bbot 3.1.0). requirements-bbot-meteorjson.lock
++# carries the cp311 meteorjson hashes. Deps go to a fixed world-readable dir
++# (BBOT_SHARED_DEPS_DIR) because the runtime HOME is a per-task tmpfs and would
++# lose them. bbot still writes its module preload cache and module temp files
++# under deps_home/cache and deps_home/temp at scan time: symlink both into the
++# writable HOME tmpfs so a read-only rootfs does not break the scans. At startup
++# Helper also runs mkdir(tools_dir) and mkdir(lib_dir) with the default
++# check_writable=True, which writes a touch file: the two calls are patched to
++# check_writable=False (the dirs exist and only need to be read; the patch is
++# asserted just after). Verified with `bbot --dry-run -m wayback,crt --no-deps`
++# on a --read-only container as uid 10001.
++ARG BBOT_VERSION=3.1.0
++COPY requirements-bbot-py311.lock requirements-bbot-meteorjson.lock /tmp/
++RUN set -eux; \
++    python3 -m venv /opt/bbot; \
++    /opt/bbot/bin/pip install --no-cache-dir --require-hashes -r /tmp/requirements-bbot-py311.lock; \
++    /opt/bbot/bin/pip install --no-cache-dir --require-hashes -r /tmp/requirements-bbot-meteorjson.lock; \
++    rm -f /tmp/requirements-bbot-py311.lock /tmp/requirements-bbot-meteorjson.lock; \
++    /opt/bbot/bin/python -c 'import bbot, sys; assert bbot.__version__ == sys.argv[1], bbot.__version__' "$BBOT_VERSION"; \
++    ln -s /opt/bbot/bin/bbot /usr/local/bin/bbot; \
++    mkdir -p /opt/bbot-deps; \
++    BBOT_SHARED_DEPS_DIR=/opt/bbot-deps bbot -y --install-all-deps; \
++    bbot --version >/dev/null; \
++    sed -i \
++      -e 's/self.mkdir(self.tools_dir)/self.mkdir(self.tools_dir, check_writable=False)/' \
++      -e 's/self.mkdir(self.lib_dir)/self.mkdir(self.lib_dir, check_writable=False)/' \
++      /opt/bbot/lib/python3.11/site-packages/bbot/core/helpers/helper.py; \
++    grep -q 'self.mkdir(self.tools_dir, check_writable=False)' /opt/bbot/lib/python3.11/site-packages/bbot/core/helpers/helper.py; \
++    grep -q 'self.mkdir(self.lib_dir, check_writable=False)' /opt/bbot/lib/python3.11/site-packages/bbot/core/helpers/helper.py; \
++    /opt/bbot/bin/pip uninstall -y orjson; \
++    /opt/bbot/bin/python -c 'import orjson, meteorjson; assert orjson is meteorjson, orjson.__file__'; \
++    find /opt/bbot /opt/bbot-deps -xdev -perm /6000 -type f -exec chmod a-s {} +; \
++    rm -rf /opt/bbot-deps/cache /opt/bbot-deps/temp; \
++    ln -s /home/exec/.bbot-cache /opt/bbot-deps/cache; \
++    ln -s /home/exec/.bbot-temp /opt/bbot-deps/temp; \
++    chmod -R a+rX /opt/bbot /opt/bbot-deps
+ # The runtime stage is built for the target platform, so its dpkg
+ # architecture is the architecture every compiled binary must match. Check
+ # the ELF machine field (offset 18, little endian: amd64 is 3e00, arm64 is
+@@ -169,7 +406,15 @@ RUN set -eu; \
+       /usr/local/bin/artex-adb-broker \
+       /usr/local/bin/adb \
+       /usr/local/bin/artex-android-surface \
+-      /usr/local/bin/ffuf; do \
++      /usr/local/bin/ffuf \
++      /usr/local/bin/nuclei \
++      /usr/local/bin/httpx \
++      /usr/local/bin/subfinder \
++      /usr/local/bin/katana \
++      /usr/local/bin/dalfox \
++      /usr/local/bin/kubectl \
++      /usr/local/bin/trivy \
++      /usr/local/bin/kube-bench; do \
+       machine="$(od -An -tx1 -j 18 -N 2 "$bin" | tr -d '[:space:]')"; \
+       case "${arch}:${machine}" in \
+         amd64:3e00|arm64:b700) ;; \
+@@ -177,17 +422,55 @@ RUN set -eu; \
+       esac; \
+     done
+ COPY wordlists/ /opt/wordlists/
++COPY --from=credlists /out/ /opt/wordlists/
+ RUN chmod -R a+rX /opt/wordlists
+ 
+ # Panel's default skill dir, so ${SKILL_DIR} paths resolve for Bash run here.
+ COPY skills/ /app/skills/
+ RUN chmod -R a+rX /app/skills
+ 
++# ------------------------------------------------- browser automation ---
++# Node 22 + playwright-cli + @playwright/mcp + playwright + Chromium, same
++# pinned versions as the panel Dockerfile. In sandbox mode the local stdio
++# browser MCP is skipped on the panel and Bash runs here, so the worker must
++# carry the CLI + browser for the playwright-cli skill. Browsers live under a
++# world-readable path (the worker rootfs is read-only at run time and the
++# runtime user is 10001; the panel's /root/.cache is not reachable there).
++ARG NODE_VERSION=22.23.4
++ARG NODE_SHA256_AMD64=1805bcd35e6815559bd2eb97db438d3fdb0eb3a5e6a977b7c1badca76337e9ce
++ARG NODE_SHA256_ARM64=6287aa46b6c375d816e63ae66d024fbbfd70404825aabdfdf898a970871d2f4b
++RUN set -eux; \
++    case "${TARGETARCH:-amd64}" in \
++      amd64) NODE_ARCH=x64; want="$NODE_SHA256_AMD64" ;; \
++      arm64) NODE_ARCH=arm64; want="$NODE_SHA256_ARM64" ;; \
++      *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
++    esac; \
++    base="https://nodejs.org/dist/v${NODE_VERSION}"; \
++    asset="node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz"; \
++    curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 "$base/$asset" -o "/tmp/$asset"; \
++    echo "${want}  /tmp/$asset" | sha256sum -c -; \
++    tar -xJf "/tmp/$asset" -C /usr/local --strip-components=1 --no-same-owner; \
++    rm -f "/tmp/$asset"; \
++    node --version; npm --version
++ARG PLAYWRIGHT_MCP_VERSION=0.0.86
++ARG PLAYWRIGHT_CLI_VERSION=0.1.25
++ARG PLAYWRIGHT_VERSION=1.65.1
++ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
++RUN set -eux; \
++    npm install -g "@playwright/mcp@${PLAYWRIGHT_MCP_VERSION}" "@playwright/cli@${PLAYWRIGHT_CLI_VERSION}" "playwright@${PLAYWRIGHT_VERSION}"; \
++    playwright-cli --help >/dev/null; \
++    playwright install --with-deps chromium; \
++    "$(npm root -g)/@playwright/mcp/node_modules/.bin/playwright-core" install chromium; \
++    rm -rf /var/lib/apt/lists/*; \
++    find /opt/ms-playwright "$(npm root -g)" -xdev -perm /6000 -type f -exec chmod a-s {} +; \
++    chmod -R a+rX /opt/ms-playwright "$(npm root -g)"
++
+ USER 10001:10001
+ WORKDIR /workspace
+ ENV HOME=/home/exec \
+     LANG=C.UTF-8 \
+     TERM=xterm \
+     WORDLISTS_DIR=/opt/wordlists \
+-    FFUF_WORDLISTS_DIR=/opt/wordlists
++    FFUF_WORDLISTS_DIR=/opt/wordlists \
++    BBOT_SHARED_DEPS_DIR=/opt/bbot-deps
+ CMD ["sleep", "infinity"]
+diff --git a/requirements-bbot-meteorjson.lock b/requirements-bbot-meteorjson.lock
+index f5ac021..9467161 100644
+--- a/requirements-bbot-meteorjson.lock
++++ b/requirements-bbot-meteorjson.lock
+@@ -3,12 +3,15 @@
+ # `import orjson` compatibility hook. The hook is a .pth file, so it is active
+ # before bbot starts and shadows bbot's own `import orjson`.
+ #
+-# Hashes cover the Linux targets the image builds (linux/amd64, linux/arm64,
+-# CPython 3.12). Regenerate with the same hashed-lock tool used for
++# Hashes cover the Linux targets the images build (linux/amd64, linux/arm64):
++# CPython 3.12 for the panel image and CPython 3.11 (Debian bookworm python3)
++# for the worker image. Regenerate with the same hashed-lock tool used for
+ # requirements-bbot.lock (for example:
+ #   uv pip compile --generate-hashes --python-version 3.12 <input> -o <output>).
+ meteorjson==3.13.0 \
+     --hash=sha256:5cb4b32a622e6f07a97792dfc81bc7cc8a1cbb2dfb71da63d9ddf396ea81e16c \
+-    --hash=sha256:2cebda4463266ab9fa4cb7d6131412c4d3f3e99575a324b26e14648a8c7f196d
++    --hash=sha256:2cebda4463266ab9fa4cb7d6131412c4d3f3e99575a324b26e14648a8c7f196d \
++    --hash=sha256:b450e4a87ae5fb7f54803103d28091fce69a7a8c8a84b771bf6d0c2f74f1d3ab \
++    --hash=sha256:62dfcf868156abecb888c5123353232f6bf8758b2e2a5bb38efff00660100a27
+ meteorjson-orjson==0.1.0 \
+     --hash=sha256:a6fb3a285d6a8388b5aaf9de3ff721acedcb3b195a98c9767f4ede9998e6db40

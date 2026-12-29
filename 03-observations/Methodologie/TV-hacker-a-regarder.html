@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV du hacker — regarder comme on regarde Faker au mid</title>
+<style>
+:root{--bg:#0b0e14;--panel:#121722;--panel2:#0f1420;--line:#1f2937;--tx:#d7dee8;--dim:#8b98aa;--acc:#58a6ff;--green:#3fb950}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:9;background:#0b0e14f2;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+       padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:15px;margin:0;letter-spacing:.02em}
+header .k{color:var(--dim);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+main{max-width:1080px;margin:0 auto;padding:26px 20px 60px}
+h2{font-size:19px;margin:34px 0 6px;display:flex;align-items:center;gap:10px}
+h2 .n{font-family:ui-monospace,monospace;color:var(--acc);font-size:13px;border:1px solid #2a3b57;border-radius:8px;padding:1px 7px}
+p.lead{color:#c4cfdd;margin:6px 0 14px}
+.intro{background:radial-gradient(circle at 50% 0%,#16233a 0%,#101725 60%);border:1px solid #2a3b57;border-radius:16px;padding:18px 20px;box-shadow:0 0 40px #58a6ff1a}
+.intro b{color:#fff}
+.quote{border-left:3px solid var(--acc);padding:2px 0 2px 12px;color:#b9c6d8;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--c,#58a6ff);border-radius:12px;padding:13px 14px;box-shadow:0 6px 22px #00000055;display:flex;flex-direction:column}
+.card h3{margin:0 0 2px;font-size:15px;color:var(--c,#58a6ff)}
+.card .who{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.card .why{font-size:13px;color:#c4cfdd}
+.card .fmt{font-size:12px;color:var(--dim);margin-top:6px;font-family:ui-monospace,monospace}
+.card .links{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+a.btn{display:inline-block;text-decoration:none;color:#06101f;background:var(--acc);font-weight:700;font-size:12.5px;border-radius:8px;padding:6px 11px}
+a.btn.ghost{background:transparent;color:var(--acc);border:1px solid #2a3b57;font-weight:600}
+a.btn:hover{filter:brightness(1.1)}
+ol.steps{margin:10px 0 0;padding-left:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:9px}
+ol.steps li{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 13px 11px 46px;position:relative;counter-increment:s;color:#c4cfdd;font-size:13.5px}
+ol.steps li::before{content:counter(s);position:absolute;left:12px;top:10px;width:23px;height:23px;border-radius:50%;background:#17233a;border:1px solid #2a3b57;color:var(--acc);font-family:ui-monospace,monospace;font-size:12px;display:flex;align-items:center;justify-content:center}
+ol.steps b{color:#fff}
+.note{background:#121722;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px;color:#c4cfdd}
+.note.warn{border-color:#6b2c2c;background:#1a1013}
+.note.good{border-color:#234a2c;background:#101a13}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#132033;color:#cfe3ff;font-weight:700}
+td.k{width:34%;color:#fff;font-weight:600}
+code{font-family:ui-monospace,monospace;background:#0f1420;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:12.5px;color:#cfe3ff}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:0 20px 40px}
+footer a{color:var(--acc)}
+</style></head>
+<body>
+<header>
+  <span class="k">TV du hacker</span><h1>Regarder un hacker bosser — comme on regarde Faker au mid</h1>
+</header>
+<main>
+
+<div class="intro">
+  <p class="lead"><b>Le bon réflexe :</b> tu ne regardes pas le « résultat » (le moment où il trouve), tu regardes <b>la minute d’avant</b>, et encore celle d’avant. Chez Faker c’est la gestion de vague, le recall, le roam ; chez un hacker c’est : où il regarde, ce qu’il ignore, comment il garde ses notes, comment il décide d’arrêter une piste.</p>
+  <div class="quote">Les VODs ci-dessous sont de vraies sessions non montées (ou peu montées) : c’est du « solo queue », donc ça inclut les moments où il galère. C’est exactement là qu’on apprend.</div>
+  <p class="lead" style="margin-bottom:0">Clique un bouton : la vidéo s’ouvre dans Chrome (ou Twitch pour le direct).</p>
+</div>
+
+<h2><span class="n">1</span> Le programme — par quoi commencer</h2>
+<p class="lead">Du plus « jeu solo » au plus « compétition ». Commence par le premier, puis ouvre les autres quand tu veux voir la même chose chez un autre.</p>
+
+<div class="grid">
+  <div class="card" style="--c:#3fb950">
+    <h3>IppSec — HackTheBox en solo</h3>
+    <div class="who">Le « solo queue » du pentest · 20–60 min par machine</div>
+    <div class="why">Il résout une machine HTB en direct, du nmap au root, et dit tout ce qu’il pense. On voit les échecs, les pistes abandonnées, les « attends… ». C’est le modèle le plus proche de la vidéo Faker : propre, cadré, un objectif par vidéo.</div>
+    <div class="fmt">Environ 560 vidéos · une easy box pour commencer</div>
+    <div class="links">
+      <a class="btn" href="https://www.youtube.com/watch?v=ipwxobkLiEA">Voir Enigma (déc. 2026, 42 min)</a>
+      <a class="btn ghost" href="https://www.youtube.com/@ippsec/videos">Chaîne</a>
+    </div>
+  </div>
+
+  <div class="card" style="--c:#39c5cf">
+    <h3>NahamSec — Live Recon / bug bounty</h3>
+    <div class="who">Les vraies sessions live, 1–1,5 h · avec d’autres top hackers</div>
+    <div class="why">Des live recon de programmes réels (Tinder, Yahoo, etc.) avec des invités. C’est le plus « Faker en stream » : ça pèse, ça prend des heures, ça parle de son plan tout haut. Idéal pour voir la phase de reconnaissance qu’aucun cours ne montre.</div>
+    <div class="fmt">Playlist « Live Recon VODs » · Twitch le soir</div>
+    <div class="links">
+      <a class="btn" href="https://www.youtube.com/watch?v=IWIchfPJUGo">Voir Live Recon : Tinder (1 h 24)</a>
+      <a class="btn ghost" href="https://www.youtube.com/playlist?list=PLKAaMVNxvLmAkqBkzFaOxqs3L66z2n8LA">Playlist Live Recon</a>
+      <a class="btn ghost" href="https://www.twitch.tv/nahamsec">Twitch</a>
+    </div>
+  </div>
+
+  <div class="card" style="--c:#a371f7">
+    <h3>The Cyber Mentor (TCM) — live web hacking</h3>
+    <div class="who">Live 1 h 20 · et cours complets gratuits</div>
+    <div class="why">Heath Adams fait des lives « web hacking » sur des machines HTB/TryHackMe, en expliquant à des débutants. Son énorme cours « Ethical Hacking » sur YouTube est gratuit. Bon début si tu ne connais pas le vocabulaire réseau/web.</div>
+    <div class="fmt">Live web hacking hebdo · cours 15–25 h</div>
+    <div class="links">
+      <a class="btn" href="https://www.youtube.com/watch?v=XrUJqSH_qMg">Voir un live (1 h 20)</a>
+      <a class="btn ghost" href="https://www.youtube.com/@TCMSecurityAcademy">Chaîne</a>
+      <a class="btn ghost" href="https://www.twitch.tv/thecybermentor">Twitch</a>
+    </div>
+  </div>
+
+  <div class="card" style="--c:#d29922">
+    <h3>STÖK — Bounty Thursdays / Bounty Life</h3>
+    <div class="who">Le show du hacking · 20–60 min · plus ancien (2020–2022)</div>
+    <div class="why">Un des plus gros chasseurs européens raconte ses trouvailles, ses échecs et son métier. Moins « technique live », plus « culture et méthode » : ce qui se passe autour du hack (choisir une cible, ne pas lâcher, faire un rapport).</div>
+    <div class="fmt">Playlist YouTube · parfois en live</div>
+    <div class="links">
+      <a class="btn" href="https://www.youtube.com/watch?v=NFJBxa0h6CY">Voir Bounty Thursdays (52 min)</a>
+      <a class="btn ghost" href="https://www.youtube.com/@stokfredrik">Chaîne</a>
+    </div>
+  </div>
+
+  <div class="card" style="--c:#f85149">
+    <h3>LiveOverflow — le débriefing technique</h3>
+    <div class="who">« Wannabe hacker » · CTF, web, bas niveau · 10–40 min</div>
+    <div class="why">Quand tu veux comprendre <b>pourquoi</b> un bug existe (pas seulement le voir), c’est lui. Il démonte un challenge CTF ou une faille web avec des schémas. À regarder juste après une vidéo IppSec, pour solidifier.</div>
+    <div class="fmt">Vidéos travaillées · aussi en live sur Twitch</div>
+    <div class="links">
+      <a class="btn" href="https://www.youtube.com/@LiveOverflow">Chaîne</a>
+      <a class="btn ghost" href="https://www.twitch.tv/LiveOverflow">Twitch</a>
+    </div>
+  </div>
+
+  <div class="card" style="--c:#db61a2">
+    <h3>Ta voie à toi : l’audit Solidity en direct</h3>
+    <div class="who">DeFi / smart contracts · 20–60 min</div>
+    <div class="why">Patrick Collins fait un audit complet de contrat en direct du début à la fin (Foundry, Slither, lecture du code). Cyfrin diffuse les « kick-off » des concours CodeHawks : c’est exactement le contexte de tes propres concours (Sherlock, Cantina).</div>
+    <div class="fmt">Vidéos + rediffusions de concours</div>
+    <div class="links">
+      <a class="btn" href="https://www.youtube.com/watch?v=ylP44hSbI1o">Voir l’audit complet (57 min)</a>
+      <a class="btn ghost" href="https://www.youtube.com/@CyfrinAudits">Chaîne Cyfrin</a>
+    </div>
+  </div>
+</div>
+
+<h2><span class="n">2</span> Comment regarder — la grille en 5 points</h2>
+<ol class="steps">
+  <li><b>Regarde la boucle, pas le jackpot.</b> Note ce qu’il fait dans les 10 premières minutes (recon, lecture, hypothèses) : c’est 80 % du métier, et c’est la partie que tous les débutants sautent.</li>
+  <li><b>Repère ce qu’il n’essaie pas.</b> Le niveau se voit dans les pistes ignorées : « pourquoi il n’a pas testé ça ? » C’est là que ton œil progresse.</li>
+  <li><b>Chaque outil inconnu = une note dans le vault.</b> Juste le nom + à quoi ça sert (<code>ffuf</code>, <code>nuclei</code>, <code>bloodhound</code>…). Tu le bûcheronneras après.</li>
+  <li><b>Pause + prédiction.</b> Quand il arrive sur un exploit ou une page, mets pause et écris ce que tu ferais. Puis reprends : la différence entre sa réponse et la tienne, c’est ta progression.</li>
+  <li><b>Refais la box juste après, sans la vidéo.</b> C’est la seule étape qui transforme regarder en savoir-faire. Si tu ne peux pas la refaire, tu n’as pas appris — tu as été diverti.</li>
+</ol>
+
+<h2><span class="n">3</span> Le piège du spectateur</h2>
+<div class="note warn">
+  <b>5 h de VOD ne valent pas 1 h de clavier.</b> Regarder Faker tous les jours ne fait pas monter au mid : ce qui fait monter, c’est de rejouer sa partie juste après. Même chose ici : 1 vidéo = 1 machine HTB/TryHackMe (ou 1 contrat) refaite dans les 24 h.
+</div>
+<div class="note good">
+  <b>Le rythme qui marche :</b> le soir, 40 min de vidéo + 40 min à refaire la cible. Un soir « à regarder » sans rien refaire, c’est du repos — pas de l’entraînement. Fais ça 3 fois par semaine et tu auras en 2 mois plus de mains que 90 % des spectateurs.
+</div>
+
+<h2><span class="n">4</span> Où ça joue en direct</h2>
+<table>
+  <tr><th>Plateforme</th><th>Qui</th><th>Quand</th></tr>
+  <tr><td class="k">Twitch.tv/nahamsec</td><td>Recon &amp; bug bounty live, avec invités</td><td>Le soir (US), irrégulier</td></tr>
+  <tr><td class="k">Twitch.tv/thecybermentor</td><td>Web hacking / HTB expliqué</td><td>Hebdo</td></tr>
+  <tr><td class="k">Twitch.tv/LiveOverflow</td><td>CTF et tech deep dives</td><td>Irrégulier</td></tr>
+  <tr><td class="k">YouTube — IppSec</td><td>Les VODs restent dispo, c’est là qu’on commence</td><td>Une nouvelle box par semaine</td></tr>
+  <tr><td class="k">YouTube — Cyfrin Audits</td><td>Kick-off de concours d’audit Solidity</td><td>À chaque concours CodeHawks</td></tr>
+</table>
+
+<h2><span class="n">5</span> Les 3 à voir ce mois-ci</h2>
+<div class="note">
+  <b>1.</b> IppSec — Enigma (42 min, décembre 2026) : une machine easy, propre. <br>
+  <b>2.</b> NahamSec — Live Recon : Tinder (1 h 24) : la phase reconnaissance en vrai. <br>
+  <b>3.</b> Patrick Collins — End-to-end smart contract audit (57 min) : ton terrain.
+</div>
+
+</main>
+<footer>
+  Carte sœur : <a href="carte-metier-cyber.html">le métier cyber &amp; tout le hacking</a> · <a href="carte-hackers-2026.html">Hackers &amp; Hacks 2026</a><br>
+  Liens vérifiés le 21 décembre 2026 — les VODs restent accessibles même quand le streamer est hors ligne.
+</footer>
+</body></html>

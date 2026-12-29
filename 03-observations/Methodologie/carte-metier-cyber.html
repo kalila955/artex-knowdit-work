@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte mentale — Le métier cyber & tout le hacking</title>
+<style>
+:root{--bg:#0b0e14;--panel:#121722;--panel2:#0f1420;--line:#1f2937;--tx:#d7dee8;--dim:#8b98aa;--acc:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:9;background:#0b0e14f2;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+       padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:15px;margin:0;letter-spacing:.02em}
+header .k{color:var(--dim);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.spacer{flex:1}
+button{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#06101f;border-color:var(--acc);font-weight:700}
+#map{position:relative;max-width:1620px;margin:0 auto;padding:26px 20px 40px;display:grid;
+     grid-template-columns:minmax(0,1fr) 250px minmax(0,1fr);gap:46px;align-items:center}
+#map>*{position:relative;z-index:1}
+svg#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.col{display:flex;flex-direction:column;gap:24px;min-width:0}
+.root{background:radial-gradient(circle at 50% 0%,#16233a 0%,#101725 60%);border:1px solid #2a3b57;border-radius:18px;
+      padding:20px 16px;text-align:center;box-shadow:0 0 40px #58a6ff1a}
+.root .big{font-size:21px;font-weight:800;line-height:1.2}
+.root .year{font-family:ui-monospace,monospace;color:var(--acc);font-size:12px;letter-spacing:.14em;margin-top:4px}
+.root .hint{color:var(--dim);font-size:11.5px;margin-top:10px;line-height:1.45}
+.root .path{font-size:12px;color:#b9c6d8;margin-top:10px;text-align:left;background:#0f1420;border:1px solid var(--line);
+            border-radius:9px;padding:8px 10px}
+.branch{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:11px 13px;
+        box-shadow:0 6px 22px #00000055}
+.branch h2{font-size:14.5px;margin:0;cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none}
+.branch h2 .chev{margin-left:auto;color:var(--dim);font-size:11px;font-family:ui-monospace,monospace}
+.branch .sub{font-size:11px;color:var(--dim);letter-spacing:.07em;text-transform:uppercase;margin-top:3px}
+.leaves{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.branch.closed .leaves{display:none}
+.branch.closed h2 .chev{display:inline-block;transform:rotate(-90deg)}
+.leaf{background:var(--panel2);border:1px solid #1b2433;border-radius:9px;padding:8px 10px}
+.leaf .t{font-weight:700;font-size:13px;color:var(--c)}
+.leaf .d{font-size:12.8px;line-height:1.5;color:#c4cfdd;margin-top:3px}
+.leaf .sr{display:block;margin-top:4px;color:var(--dim);font-size:11px;font-family:ui-monospace,monospace}
+body.revision .leaf .d{filter:blur(5px);opacity:.4;cursor:pointer;user-select:none;transition:filter .15s}
+body.revision .leaf.revealed .d{filter:none;opacity:1}
+body.revision .leaf .d:hover{filter:blur(3px)}
+body.revision .leaf.revealed .d:hover{filter:none}
+footer{color:var(--dim);font-size:11.5px;text-align:center;padding:0 20px 36px;line-height:1.6}
+footer a{color:var(--acc)}
+@media(max-width:1050px){
+  #map{grid-template-columns:1fr;gap:16px}
+  .root{order:-1}
+  svg#wires{display:none}
+  .col{align-items:stretch}
+}
+</style></head>
+<body>
+<header>
+  <span class="k">Carte mentale</span><h1>Le métier cyber — les métiers, et tout ce que font les hackers</h1>
+  <span class="spacer"></span>
+  <button id="expand">Tout déplier</button>
+  <button id="rev">🎯 Mode révision</button>
+</header>
+
+<div id="map">
+  <svg id="wires" aria-hidden="true"></svg>
+  <div class="col left" id="colL"></div>
+  <div class="root">
+    <div class="big">CYBER<br>&amp; HACKING</div>
+    <div class="year">CARTE MÉTIER 2026</div>
+    <div class="hint">Carte repliée au départ : <b>clique sur une branche</b> pour ouvrir ses détails (re-clique pour la plier).<br>
+      Mode révision : les détails sont flous, clique dessus pour les révéler.</div>
+    <div class="path"><b>Ordre de lecture conseillé :</b><br>
+      1 · LES 4 MONDES (qui fait quoi)<br>
+      2 · LES MÉTIERS QUI RECRUTENT<br>
+      3 · CERTIFS, PLATEFORMES, PREUVES<br>
+      4 · COMMENT ON DEVIENT BON<br>
+      5 · GOUVERNANCE &amp; CONFORMITÉ<br>
+      6 · LA CHAÎNE D'ATTAQUE (7 étapes)<br>
+      7 · LES TECHNIQUES (web, AD, cloud, social, blockchain, malware)<br>
+      8 · LA DÉFENSE (blue team)<br>
+      9 · LA RÈGLE D'OR (cadre légal)</div>
+  </div>
+  <div class="col right" id="colR"></div>
+</div>
+
+<footer>
+  Carte pédagogique : familles de techniques et de métiers, sans mode d'emploi d'attaque. Le cadre légal est en dernière branche à droite.<br>
+  Carte sœur (qui sont les hackers, combien ça rapporte) : <a href="carte-hackers-2026.html">carte-hackers-2026.html</a>
+</footer>
+
+<script>
+const DATA = [
+ {side:'left', color:'#58a6ff', title:'LES 4 MONDES DE LA CYBER', sub:'qui fait quoi', leaves:[
+   {t:'1 · Offensif (Red)', d:'Simuler l’attaquant pour trouver les failles avant lui : pentest, red team, bug bounty, CTF. C’est le monde des « hackers » au sens vidéo.'},
+   {t:'2 · Défensif (Blue)', d:'Détecter, bloquer, répondre : SOC, EDR, réponse à incident, forensics, threat hunting. Le monde qui empêche le premier de réussir.'},
+   {t:'3 · Ingénierie (Build)', d:'Construire la sécurité dans le produit : sécurité applicative, DevSecOps, cloud, chiffrement, IAM. Ce sont souvent d’anciens devs.'},
+   {t:'4 · Gouvernance (GRC)', d:'Écrire les règles, mesurer le risque, prouver la conformité : RSSI, ISO 27001, NIS2, RGPD, audit. Moins technique, très demandé.'},
+   {t:'La vérité à retenir', d:'Les techniques sont les mêmes des deux côtés. Seul le cadre change : autorisé par un contrat (red) ou systématiquement appliqué (blue).'}
+ ]},
+ {side:'left', color:'#a371f7', title:'LES MÉTIERS QUI RECRUTENT', sub:'la carte de l’emploi', leaves:[
+   {t:'Pentester / testeur d’intrusion', d:'Une mission = un client, un périmètre, un rapport. Junior ~45–60 k€ en France, senior 80–120 k€, freelance ~600–1 000 €/jour. Le métier que tout le monde montre.'},
+   {t:'Red teamer / operator', d:'Simule un vrai attaquant sur plusieurs semaines : objectif = obtenir un accès réel au SI, pas juste une liste de vulns. Rare, bien payé, très technique.'},
+   {t:'SOC analyst (N1 → N2 → N3)', d:'Tri les alertes 24/7. C’est la porte d’entrée la plus facile (N1 ~35–45 k€), on monte en N2/N3 puis on bascule vers le reste.'},
+   {t:'Incident responder / forensics', d:'Intervient quand c’est déjà cassé : rançongiciel, qui est entré, comment, où en est-il, comment reconstruire. Très demandé, mieux payé.'},
+   {t:'Threat hunter / CTI', d:'Cherche les menaces sans alertes, suit les groupes (APT, rançongiciels), produit des IOCs et des TTPs. Mi-analyse, mi-veille.'},
+   {t:'Malware analyst / reverse engineer', d:'Démonte le code du virus, écrit des détections (YARA). Niche technique, peu de gens, prolifère.'},
+   {t:'AppSec / DevSecOps', d:'Audite le code, outille la CI/CD, fait du SAST/DAST, pousse la sécurité « par conception ». Proche des développeurs, profil apprécié.'},
+   {t:'Cloud security / IAM', d:'AWS/Azure/GCP, Kubernetes, secrets, rôles et permissions. Aujourd’hui un des postes les mieux payés de la cyber.'},
+   {t:'Blockchain / Solidity auditor', d:'Ton monde : audit de contrats (concours Sherlock, Cantina, Code4rena), bug bounty DeFi (Immunefi), audit freelance. Preuve = PoC Foundry sur fork.'},
+   {t:'GRC : RSSI, DPO, auditeur, consultant', d:'ISO 27001, NIS2, DORA, RGPD, cartographie du risque. Moins glamour, mais c’est ce que les entreprises doivent acheter.'}
+ ]},
+ {side:'left', color:'#d29922', title:'CERTIFS, PLATEFORMES, PREUVES', sub:'comment on prouve qu’on sait', leaves:[
+   {t:'Début (le vocabulaire)', d:'CompTIA A+ / Network+ / Security+, plus TryHackMe et PortSwigger Academy. Sert à parler la langue et à savoir par où commencer.'},
+   {t:'Côté offensif', d:'eJPT (junior), OSCP (le passeport du pentester), BSCP (web), OSWE/OSED (avancé), CRTO (red team).'},
+   {t:'Côté défensif', d:'GCIH, GCFA, GSEC, BTL1/BTL2, CySA+. Pour la gouvernance : ISO 27001 Lead, CISSP (senior), CISM, CCSP.'},
+   {t:'Plateformes pour pratiquer', d:'Hack The Box, TryHackMe, Vulnlab, PortSwigger Academy, picoCTF, Root Me, CTFtime pour les concours.'},
+   {t:'Bug bounty / concours', d:'HackerOne, Bugcrowd, Intigriti, YesWeHack (généraliste) ; Immunefi, Cantina, Sherlock, Code4rena (crypto/DeFi).'},
+   {t:'Les vraies preuves', d:'Writeups, PoC publiés, GitHub, blog, résultats en CTF. La certif ouvre la porte ; la démonstration fait embaucher. Un writeup propres vaut mieux que 10 certs.'}
+ ]},
+ {side:'left', color:'#f85149', title:'COMMENT ON DEVIENT BON', sub:'le quotidien et la méthode', leaves:[
+   {t:'Le métier c’est lire avant tout', d:'60–80 % du temps : code, configs, logs, docs, trafic réseau. L’exploit est la petite partie visible du travail.'},
+   {t:'Écrire est le métier', d:'Rapport technique, remédiation, version exécutive. Un bon pentester est un bon rédacteur ; un mauvais rapport ne se fait pas payer.'},
+   {t:'Autorisation écrite d’abord', d:'Périmètre, dates, contacts, règles d’engagement. Sans contrat signé, ce n’est pas un test : c’est un délit.'},
+   {t:'Veille permanente', d:'CVE, GitHub, avis d’éditeurs, CTF writeups, conférences (DEF CON, Black Hat, Hexacon, 44CON). Une faille connue est déjà patchée : le métier vit de la nouveauté.'},
+   {t:'Spécialisation > généraliste', d:'Choisir une niche (web, Active Directory, cloud, mobile, DeFi…) et l’approfondir. Les meilleurs sont très étroits.'},
+   {t:'La boucle d’apprentissage', d:'Théorie → lab → écrire un compte-rendu → recommencer. 3 piliers qui paient : lire du code, comprendre la donnée, écrire le PoC.'}
+ ]},
+ {side:'left', color:'#8b949e', title:'GOUVERNANCE & CONFORMITÉ', sub:'le GRC, ce qui rend le métier possible', leaves:[
+   {t:'Textes et normes', d:'RGPD, NIS2 (2025), DORA, ISO 27001/27002, SOC 2, PCI-DSS, HIPAA. Chaque secteur a sa référence.'},
+   {t:'Méthodes', d:'EBIOS RM (cartographie du risque), STRIDE (modélisation des menaces), matrices de risque, analyse d’impact.'},
+   {t:'Ce qu’on y fait', d:'Politiques de sécurité, formation, exercices (table-top), sécurité des fournisseurs, veille réglementaire, audit.'},
+   {t:'Pourquoi c’est important', d:'C’est ce qui transforme la technique en budget : sans obligation légale ou conformité, la sécurité n’est pas financée.'},
+   {t:'Défense en profondeur', d:'Côté technique comme côté GRC : plusieurs couches, jamais une seule. L’attaquant n’a besoin que d’une porte.'}
+ ]},
+ {side:'right', color:'#3fb950', title:'LA CHAÎNE D’ATTAQUE — 7 ÉTAPES', sub:'la méthode universelle de tout pentest', leaves:[
+   {t:'1 · Reconnaissance', d:'Comprendre la cible sans (ou avant de) la toucher : OSINT, domaines, employés, technologies. Tout le reste en découle.'},
+   {t:'2 · Scan & énumération', d:'Ce qui répond : ports, services, versions, sous-domaines, API, comptes exposés.'},
+   {t:'3 · Accès initial', d:'La première porte : une faille web, un VPN avec mauvais mot de passe, un phishing réussi, une clé dans un dépôt.'},
+   {t:'4 · Exécution & élévation de privilèges', d:'Passer d’un compte utilisateur à administrateur : c’est souvent là que tout bascule.'},
+   {t:'5 · Persistance', d:'Rester même après redémarrage : nouvelles tâches, services, comptes, clés SSH.'},
+   {t:'6 · Déplacement latéral', d:'Rebondir de machine en machine avec les identifiants récupérés pour atteindre les serveurs sensibles.'},
+   {t:'7 · Exfiltration / impact', d:'Sortir les données, chiffrer, demander une rançon. En pentest : prouver l’accès et s’arrêter là.'},
+   {t:'La règle du pentest', d:'Chaque étape doit être prouvée (capture, hash, log) et signalée. On ne va que jusqu’au besoin du PoC.'}
+ ]},
+ {side:'right', color:'#39c5cf', title:'RECON & OSINT', sub:'ce que la cible montre sans le savoir', leaves:[
+   {t:'Passif (ne pas être vu)', d:'Registres WHOIS/DNS, certificats (crt.sh), archives (Wayback), réseaux sociaux, fuites de bases de données, moteurs de recherche (Google dorks).'},
+   {t:'Actif (interroger la cible)', d:'Scans de ports (nmap, masscan), bannières, énumération de sous-domaines, vhosts, buckets S3, endpoints d’API.'},
+   {t:'La surface d’attaque', d:'Domaines, IP, sous-domaines, API, comptes, employés, technologies (Wappalyzer, WhatWeb). C’est la carte du terrain.'},
+   {t:'Ce que ça rapporte', d:'L’email du support, un port 3389 ouvert, un GitHub contenant une clé AWS, un employé qui dit « on utilise Jenkins ». Le vrai point d’entrée est souvent humain.'},
+   {t:'Côté défense', d:'Minimiser l’exposition, surveiller les fuites, aucun secret dans Git, comprendre ce que la marque laisse voir.'}
+ ]},
+ {side:'right', color:'#3fb950', title:'WEB & API — LE PLUS GRAND TERRAIN', sub:'là où il y a le plus de travail', leaves:[
+   {t:'Les classes OWASP (mémo)', d:'Injection (SQL, commande, template), XSS, CSRF, SSRF, contrôle d’accès cassé (IDOR/BOLA), authentification cassée, désérialisation, upload, traversée de chemin, XXE, CORS.'},
+   {t:'Contrôle d’accès', d:'Changer un id dans une URL et voir les données d’un autre utilisateur. C’est le bug n°1 en bug bounty, et le plus simple à comprendre.'},
+   {t:'Logique métier', d:'Le code fait exactement ce qu’il dit… mais pas ce qu’il devrait : quantités négatives, double remboursement, coupons cumulés.'},
+   {t:'API modernes', d:'GraphQL (introspection, alias), JWT (alg none, clé faible, expiration), OAuth, webhooks, WebSocket.'},
+   {t:'Front & JavaScript', d:'Prototype pollution, DOM XSS, postMessage, dépendances npm compromises.'},
+   {t:'Outils', d:'Burp Suite (l’outil central), ffuf, nuclei, sqlmap, ZAP, les devtools du navigateur.'},
+   {t:'Le secret du web', d:'80 % des bugs se trouvent en observant les requêtes et en changeant un paramètre. Pas besoin d’être un génie : besoin d’être méthodique.'}
+ ]},
+ {side:'right', color:'#39c5cf', title:'RÉSEAU, WINDOWS & ACTIVE DIRECTORY', sub:'l’autre gros morceau', leaves:[
+   {t:'Scan & protocoles', d:'nmap, puis énumération SMB, LDAP, RPC, SNMP. C’est ce qui révèle l’infrastructure interne.'},
+   {t:'Active Directory', d:'L’énorme sujet : Kerberos (Kerberoast, AS-REP, Golden/Silver ticket), ACL, GPO, ADCS, délégations, trusts. Un AD mal configuré = siège social ouvert.'},
+   {t:'Mouvement latéral', d:'Réutiliser des identifiants : pass-the-hash, WMI, WinRM, PSExec, RDP, clés SSH.'},
+   {t:'Élévation de privilèges', d:'Linux : sudo, SUID, capabilities, cron, noyau. Windows : tokens, contournement d’UAC, services mal configurés.'},
+   {t:'Évasion antivirus / EDR', d:'AMSI, ETW, déchargement des hooks, exécution en mémoire, binaires « live off the land ». C’est le sujet red team par excellence.'},
+   {t:'Persistance', d:'Clés de registre, tâches planifiées, services, comptes créés, authorized_keys, unités systemd.'},
+   {t:'Wi-Fi & réseau', d:'WPA2/3 (handshake), evil twin, attaque de l’homme du milieu (ARP/DNS), VLAN hopping, pivot.'}
+ ]},
+ {side:'right', color:'#58a6ff', title:'CLOUD, K8S & CHAÎNE DE BUILD', sub:'là où vit la production', leaves:[
+   {t:'Cloud (AWS/Azure/GCP)', d:'Identités IAM trop larges, buckets publics, métadonnées d’instance (SSRF → clés), rôles de service, clés stockées, escalade entre comptes.'},
+   {t:'Kubernetes', d:'RBAC, service accounts, API exposée, secrets, etcd, échappement de conteneur.'},
+   {t:'CI/CD & supply chain', d:'Secrets dans les pipelines, actions GitHub non épinglées, runners auto-hébergés, confusion de dépendances, typosquatting (npm/PyPI).'},
+   {t:'Ce que ça vaut', d:'Un compte cloud compromis = jackpot pour le pentester (accès à des données par millions). Pour le criminel : point d’entrée de rançongiciel (SolarWinds, Codecov, 3CX…).'},
+   {t:'Côté défense', d:'Moindre privilège, rotation des secrets, déploiements signés, surveillance des métadonnées et des accès.'}
+ ]},
+ {side:'right', color:'#d29922', title:'SOCIAL, PHYSIQUE & HUMAIN', sub:'la porte la plus facile du bâtiment', leaves:[
+   {t:'Phishing & dérivés', d:'Spear phishing (ciblé), vishing (téléphone), smishing (SMS). L’humain est presque toujours le premier point d’entrée d’un vrai incident.'},
+   {t:'Crédibilité', d:'Pretexting (se faire passer pour quelqu’un de connu), OSINT sur la cible, urgence, autorité, fatigue MFA, faux support à l’appel.'},
+   {t:'Phishing « moderne »', d:'Reverse proxy (Evilginx) qui vole la session même avec MFA, vol de cookies, infostealers (malware qui récupère les identifiants du navigateur).'},
+   {t:'Hors ligne', d:'Tailgating, badge, clé USB abandonnée, faux livreur, faux technicien, arnaque au faux support.'},
+   {t:'Physique', d:'Crochetage, clonage de badge, repérage des caméras, entrée en red team physique.'},
+   {t:'Défense', d:'Sensibilisation, MFA résistant au phishing (FIDO2/passkeys), filtrage des mails, campagnes d’hameçonnage fictives.'}
+ ]},
+ {side:'right', color:'#db61a2', title:'BLOCKCHAIN & DEFI — TA ZONE', sub:'ton terrain de chasse', leaves:[
+   {t:'Les classes de bugs', d:'Réentrance, manipulation d’oracle (prix), contrôle d’accès cassé, erreurs de comptabilité, signatures (permit/replay), inflation ERC4626, arrondi, flash loans, MEV.'},
+   {t:'Les gros hold-up', d:'Bridges, oracles, séquestres de contrats : c’est là que l’argent est immédiatement disponible, contrairement à un SI d’entreprise.'},
+   {t:'Côté utilisateur', d:'Faux sites, faux mints, drainers, adresses empoisonnées, faux support, signatures à l’aveugle (permit2, setApprovalForAll).'},
+   {t:'Le métier', d:'Audit (concours Sherlock/Cantina/Code4rena/HackenProof), Immunefi bug bounty, audit freelance. Preuve = PoC Foundry sur fork, jamais sur le mainnet.'},
+   {t:'Ce qui change vs le web', d:'Le code est public, l’argent est liquide, une seule transaction suffit, pas de patch silencieux. Le bug se prouve, il ne se négocie pas.'},
+   {t:'Ta niche', d:'Un auditeur qui prouve ses bugs par un PoC fork rentable et honnête est rare et très demandé. C’est exactement ce que tu construis.'}
+ ]},
+ {side:'right', color:'#f85149', title:'LE CÔTÉ OBSCUR — MALWARE, REVERSE, EXPLOIT', sub:'le niveau le plus élevé', leaves:[
+   {t:'Malware (attaque)', d:'Développement pour le red team ou le crime : shellcode, loaders, obfuscation, C2 (Cobalt Strike, Sliver, Havoc).'},
+   {t:'Reverse engineering', d:'Décompiler (Ghidra, IDA, Binary Ninja), déboguer, déballer, comprendre sans les sources.'},
+   {t:'Exploit development', d:'Fuzzing (AFL++), débordement de tampon, tas, ROP, exploits navigateur, noyau/pilotes. Le far west technique.'},
+   {t:'Analyse de fichiers', d:'YARA, sandbox (CAPE, Any.run), strings, comportement. C’est le travail du malware analyst côté bleu.'},
+   {t:'Forensics', d:'Mémoire, disque, timeline : mort ou vivant. Ces techniques servent aussi en blue team à la réponse à incident.'},
+   {t:'Cryptographie', d:'Faiblesses d’implémentation (aléatoire, IV réutilisé, padding oracle, encodage qui n’est pas du chiffrement), TLS/PKI, post-quantique.'}
+ ]},
+ {side:'right', color:'#58a6ff', title:'BLUE TEAM — DÉTECTER & RÉPONDRE', sub:'le défenseur doit tout fermer', leaves:[
+   {t:'SOC / SIEM', d:'Splunk, Elastic, Sentinel : collecte des logs, règles de détection, triage des alertes, faux positifs, escalade.'},
+   {t:'EDR / XDR', d:'Télémétrie sur les postes et serveurs, alertes comportementales, bruit à régler. Le cœur du métier défensif moderne.'},
+   {t:'Detection engineering', d:'Écrire des règles Sigma/YARA, modéliser les attaques avec MITRE ATT&CK, mesurer la couverture.'},
+   {t:'Threat intelligence', d:'Suivre les groupes (APT, rançongiciels), collecter les IOCs, partager la veille. C’est le renseignement de la sécurité.'},
+   {t:'Réponse à incident', d:'Détecter → contenir → éradiquer → récupérer → leçons apprises (cadre NIST). La vraie vie : un rançongiciel un dimanche matin.'},
+   {t:'Threat hunting & forensics', d:'Chasser sans alerte en formulant des hypothèses ; imager disques, dumper la mémoire, construire la timeline, rapporter.'},
+   {t:'Déception', d:'Honeypots et canary tokens : piéger l’attaquant pour le voir venir. L’attaquant n’a besoin que d’une porte.'}
+ ]},
+ {side:'right', color:'#f85149', title:'LA RÈGLE D’OR — LE CADRE LÉGAL', sub:'ce qui sépare le pentester du criminel', leaves:[
+   {t:'Autorisé = écrit', d:'Contrat + périmètre + dates + règles d’engagement. Sans écrit, c’est un délit : en France, accès frauduleux à un système (art. 323-1 du code pénal).'},
+   {t:'Bug bounty = le programme', d:'Uniquement le périmètre listé, respect des règles de divulgation, jamais le mainnet ou les données d’un tiers, pas de test destructif.'},
+   {t:'Ne jamais revendre', d:'Les résultats appartiennent au client. Ne pas publier avant accord, ne pas faire chantage, ne pas garder de porte ouverte.'},
+   {t:'Ne pas dépasser le PoC', d:'Assez pour prouver, pas plus : pas de dump complet des données de clients, pas de chiffrement pour prouver qu’on peut.'},
+   {t:'L’éthique, c’est la frontière', d:'Mêmes techniques, cadre différent. C’est l’éthique qui fait la différence — et c’est aussi elle qui ouvre les portes du recrutement.'}
+ ]}
+];
+
+const colL = document.getElementById('colL'), colR = document.getElementById('colR'), root = document.querySelector('.root');
+const SVGNS = 'http://www.w3.org/2000/svg';
+DATA.forEach((b, bi) => {
+  const el = document.createElement('section');
+  el.className = 'branch closed'; el.style.setProperty('--c', b.color); el.dataset.side = b.side;
+  el.innerHTML = `<h2><span>${b.title}</span><span class="chev">▾</span></h2><div class="sub">${b.sub}</div>
+    <div class="leaves">${b.leaves.map(l => `<div class="leaf"><div class="t">${l.t}</div><div class="d">${l.d}${l.sr ? `<span class="sr">${l.sr}</span>` : ''}</div></div>`).join('')}</div>`;
+  el.querySelector('h2').addEventListener('click', () => { el.classList.toggle('closed'); draw(); });
+  el.querySelectorAll('.leaf .d').forEach(d => d.addEventListener('click', () => { if (document.body.classList.contains('revision')) d.parentElement.classList.toggle('revealed'); }));
+  (b.side === 'left' ? colL : colR).appendChild(el);
+});
+
+function draw(){
+  const svg = document.getElementById('wires'), map = document.getElementById('map');
+  const mb = map.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${mb.width} ${mb.height}`);
+  svg.innerHTML = '';
+  if (window.innerWidth <= 1050) return;
+  const rb = root.getBoundingClientRect();
+  const rcx = rb.left - mb.left + rb.width / 2, rcy = rb.top - mb.top + rb.height / 2;
+  document.querySelectorAll('.branch').forEach(el => {
+    const bb = el.getBoundingClientRect();
+    const left = el.dataset.side === 'left';
+    const x1 = rcx + (left ? -rb.width / 2 : rb.width / 2), y1 = rcy;
+    const x2 = bb.left - mb.left + (left ? bb.width : 0), y2 = bb.top - mb.top + bb.height / 2;
+    const mx = (x1 + x2) / 2;
+    const p = document.createElementNS(SVGNS, 'path');
+    p.setAttribute('d', `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', el.style.getPropertyValue('--c'));
+    p.setAttribute('stroke-width', '2.2');
+    p.setAttribute('stroke-opacity', '0.6');
+    p.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(p);
+  });
+}
+document.getElementById('expand').addEventListener('click', () => {
+  const anyClosed = [...document.querySelectorAll('.branch')].some(b => b.classList.contains('closed'));
+  document.querySelectorAll('.branch').forEach(b => b.classList.toggle('closed', !anyClosed));
+  document.getElementById('expand').textContent = anyClosed ? 'Tout replier' : 'Tout déplier';
+  draw();
+});
+document.getElementById('rev').addEventListener('click', e => {
+  const on = document.body.classList.toggle('revision');
+  e.target.classList.toggle('on', on);
+  document.querySelectorAll('.leaf').forEach(l => l.classList.remove('revealed'));
+  e.target.textContent = on ? '🎯 Mode révision (actif)' : '🎯 Mode révision';
+});
+window.addEventListener('resize', draw);
+window.addEventListener('load', draw);
+setTimeout(draw, 60);
+</script>
+</body></html>

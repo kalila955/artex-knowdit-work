@@ -1,0 +1,40 @@
+# Secrets & local config — NEVER commit
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.netrc
+.git-credentials
+auth.json
+credentials.json
+secrets/
+*secret*
+
+# Databases, scans, logs, build outputs
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.log
+scan-*/
+targets/
+cache/
+out/
+broadcast/
+lib/
+node_modules/
+__pycache__/
+*.pyc
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.obsidian/
+.vscode/
+.idea/
